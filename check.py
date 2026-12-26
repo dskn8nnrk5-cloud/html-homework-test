@@ -1,17 +1,30 @@
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 print("بدأ فحص الواجب")
 
-files = sorted(Path(".").glob("[0-9][0-9][0-9]/index.html"))
-print("ملفات الطلاب اللي لقيناها:", files)
+# نجيب الملفات اللي تغيرت في طلب التسليم هذا بس
+result = subprocess.run(
+    ["git", "diff", "--name-only", "HEAD^1", "HEAD"],
+    capture_output=True,
+    text=True,
+)
+changed = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+print("الملفات المتغيرة في هذا الطلب:", changed)
 
-if not files:
-    print("خطأ: ما لقينا ملف طالب. لازم الملف يكون داخل مجلد برقمك واسمه index.html")
+student_files = [f for f in changed if re.fullmatch(r"[0-9][0-9][0-9]/index\.html", f)]
+
+if not student_files:
+    print("خطأ: ما لقينا ملف طالب في هذا الطلب. لازم الملف يكون داخل مجلد برقمك واسمه index.html")
     sys.exit(1)
 
-file = files[0]
+if len(student_files) > 1:
+    print("خطأ: فيه أكثر من ملف طالب في نفس الطلب:", student_files)
+    sys.exit(1)
+
+file = Path(student_files[0])
 student_number = file.parent.name
 html = file.read_text(encoding="utf-8", errors="ignore")
 print("رقم الطالب من اسم المجلد:", student_number)
