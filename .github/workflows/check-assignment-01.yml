@@ -1,0 +1,9 @@
+name: تصحيح الواجب التجريبي ٠١
+on: pull_request
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        - name: بدء الفحص
+        run: echo "بدأ الفحص"
